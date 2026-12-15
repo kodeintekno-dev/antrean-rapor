@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum RegistrationStatus {
+  WAITING
+  CALLED
+  DONE
+  SKIPPED
+}
+
+enum Semester {
+  GANJIL
+  GENAP
+}
+
+model Period {
+  id           String   @id @default(cuid())
+  academicYear String
+  semester     Semester
+  active       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  classes      Class[]
+
+  @@unique([academicYear, semester])
+}
+
+model Class {
+  id            String         @id @default(cuid())
+  name          String
+  periodId      String
+  period        Period         @relation(fields: [periodId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  students      Student[]
+  registrations Registration[]
+  displays      DisplaySetting[]
+
+  @@unique([periodId, name])
+  @@index([periodId])
+}
+
+enum DisplayType {
+  VIDEO
+  TICKER
+  TICKER_CONFIG
+}
+
+model DisplaySetting {
+  id        String      @id @default(cuid())
+  classId   String?
+  class     Class?      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  type      DisplayType
+  value     String      @db.Text
+  order     Int         @default(0)
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  @@index([classId, type, order])
+}
+
+model Student {
+  id           String        @id @default(cuid())
+  name         String
+  classId      String
+  class        Class         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  registration Registration?
+  createdAt    DateTime      @default(now())
+
+  @@unique([classId, name])
+  @@index([classId])
+}
+
+model Registration {
+  id           String             @id @default(cuid())
+  classId      String
+  class        Class              @relation(fields: [classId], references: [id], onDelete: Cascade)
+  studentId    String             @unique
+  student      Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  queueNumber  Int
+  signature    String             @db.Text
+  status       RegistrationStatus @default(WAITING)
+  registeredAt DateTime           @default(now())
+  calledAt     DateTime?
+  completedAt  DateTime?
+
+  @@unique([classId, queueNumber])
+  @@index([classId, status, queueNumber])
+}
