@@ -31,12 +31,16 @@ Realtime memakai polling 2–3 detik, aman untuk serverless Vercel.
    pilih **Add New → Project** dan import repo tersebut. Framework terdeteksi otomatis
    sebagai Next.js; build command bawaan sudah menjalankan `prisma generate`.
 3. **Isi Environment Variables** di Vercel (Settings → Environment Variables):
-   - `DATABASE_URL` — connection string Neon **pooled** (host berisi `-pooler`, dengan `?sslmode=require`)
+   - `DATABASE_URL` — connection string Neon **pooled** (host berisi `-pooler`, dengan `?sslmode=require&connection_limit=1`)
    - `DIRECT_URL` — connection string Neon tanpa pooler (dipakai `prisma db push`; boleh sama dengan `DATABASE_URL`)
    - `ADMIN_USERNAME` — username login admin, mis. `admin`
    - `ADMIN_PASSWORD` — password admin yang kuat
    - `SESSION_SECRET` — string acak panjang, mis. hasil `openssl rand -base64 32`
-4. **Deploy**. Setelah deploy pertama, buat tabel database dengan menjalankan sekali
+4. **Region function**: `vercel.json` sudah mengunci region function ke `sin1` (Singapura),
+   sejajar dengan endpoint Neon `ap-southeast-1`. Tanpa ini function jalan di `iad1`
+   (Washington DC) dan setiap query ke database menempuh ~250 ms ekstra — ini penyebab
+   utama aplikasi terasa lambat walau query-nya sendiri cepat.
+5. **Deploy**. Setelah deploy pertama, buat tabel database dengan menjalankan sekali
    dari komputer lokal (dengan `DATABASE_URL` Neon yang sama di file `.env` lokal):
 
    ```bash
@@ -45,7 +49,12 @@ Realtime memakai polling 2–3 detik, aman untuk serverless Vercel.
    ```
 
    Ulangi `npx prisma migrate deploy` setiap ada migrasi baru.
-5. Buka URL Vercel-nya, login di `/admin`, buat kelas dan isi siswa. Bagikan link utama
+6. **Cegah cold start (opsional, penting saat hari-H)**: database Neon free auto-suspend
+   setelah 5 menit idle, dan request pertama sesudahnya butuh ~1–1,5 detik untuk membangunkan
+   compute. Daftarkan pinger gratis (UptimeRobot / cron-job.org) ke
+   `https://<domain-anda>/api/public/ping` setiap 3–4 menit selama hari acara.
+   Vercel Cron di Hobby hanya boleh sekali sehari, jadi pakai layanan luar.
+7. Buka URL Vercel-nya, login di `/admin`, buat kelas dan isi siswa. Bagikan link utama
    (`/`) ke wali siswa dan tampilkan `/antrean` di layar ruang tunggu.
 
 ## Menjalankan lokal

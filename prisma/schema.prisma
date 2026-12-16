@@ -1,5 +1,8 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Menggabungkan query relasi jadi satu SQL JOIN (bukan beberapa query berurutan).
+  // Memangkas jumlah round-trip ke Neon, yang jadi sumber utama latensi di free plan.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

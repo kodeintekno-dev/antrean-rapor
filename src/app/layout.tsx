@@ -20,7 +20,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="flex gap-1.5 text-sm sm:gap-2">
               <Link className="rounded-lg bg-white/10 px-3 py-2 hover:bg-white/20" href="/">Registrasi</Link>
               <Link className="rounded-lg bg-white/10 px-3 py-2 hover:bg-white/20" href="/antrean">Antrean</Link>
-              <Link className="rounded-lg bg-amber-400 px-3 py-2 font-semibold text-slate-900 hover:bg-amber-300" href="/admin">Admin</Link>
+              {/* prefetch dimatikan: hasil prefetch saat belum login (redirect ke /admin/login)
+                  akan tersimpan di router cache dan membuat halaman admin "tidak langsung masuk". */}
+              <Link className="rounded-lg bg-amber-400 px-3 py-2 font-semibold text-slate-900 hover:bg-amber-300" href="/admin" prefetch={false}>Admin</Link>
             </nav>
           </div>
         </header>

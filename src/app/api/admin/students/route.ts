@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getActivePeriod } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 const NO_PERIOD = { error: "Tidak ada periode aktif. Hanya rekap yang tersedia." };
 
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
     data: names.map((name) => ({ name, classId })),
     skipDuplicates: true,
   });
+  clearQueueMemo();
   return NextResponse.json({
     added: result.count,
     skipped: lines.length - result.count,
@@ -40,5 +42,6 @@ export async function DELETE(req: NextRequest) {
   const studentId = String(body.studentId ?? "");
   if (!studentId) return NextResponse.json({ error: "studentId wajib" }, { status: 400 });
   await prisma.student.deleteMany({ where: { id: studentId, class: { periodId: period.id } } });
+  clearQueueMemo();
   return NextResponse.json({ ok: true });
 }

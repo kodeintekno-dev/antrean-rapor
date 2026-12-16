@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getActivePeriod } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,5 +13,6 @@ export async function POST(req: NextRequest) {
   const period = await getActivePeriod();
   if (!period) return NextResponse.json({ error: "Belum ada periode aktif" }, { status: 400 });
   const result = await prisma.registration.deleteMany({ where: { classId, class: { periodId: period.id } } });
+  clearQueueMemo();
   return NextResponse.json({ ok: true, deleted: result.count });
 }

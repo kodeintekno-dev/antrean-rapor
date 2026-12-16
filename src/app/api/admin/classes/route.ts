@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getActivePeriod, periodLabel } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
   if (!period) return NextResponse.json({ error: "Belum ada periode aktif. Atur di menu Periode." }, { status: 400 });
   try {
     const cls = await prisma.class.create({ data: { name, periodId: period.id } });
+    clearQueueMemo();
     return NextResponse.json({ id: cls.id, name: cls.name });
   } catch (e: unknown) {
     if ((e as { code?: string })?.code === "P2002") {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getActivePeriod } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
       });
       if (result === "called") return alreadyCalled();
       if (result === "empty") return NextResponse.json({ error: "Tidak ada antrean menunggu" }, { status: 404 });
+      clearQueueMemo();
       return NextResponse.json({ ok: true, id: result.id, queueNumber: result.queueNumber });
     }
 
@@ -79,6 +81,7 @@ export async function POST(req: NextRequest) {
     } else {
       return NextResponse.json({ error: "Aksi tidak dikenal" }, { status: 400 });
     }
+    clearQueueMemo();
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Server sibuk, coba lagi." }, { status: 503 });

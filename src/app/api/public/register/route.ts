@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getActivePeriod } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest) {
           },
         });
       });
+      clearQueueMemo();
       return NextResponse.json({
         id: reg.id,
         queueNumber: reg.queueNumber,

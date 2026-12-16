@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getActivePeriod } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -15,5 +16,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   if (result.count === 0) {
     return NextResponse.json({ error: "Registrasi tidak ditemukan" }, { status: 404 });
   }
+  clearQueueMemo();
   return NextResponse.json({ ok: true });
 }

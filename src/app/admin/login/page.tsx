@@ -1,10 +1,9 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -21,13 +20,17 @@ function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error ?? "Login gagal");
         return;
       }
-      router.push(params.get("next") || "/admin");
-      router.refresh();
+      // Hard navigation: memastikan cookie sesi terpakai dan cache router
+      // (prefetch /admin saat belum login) tidak dipakai lagi.
+      const nextParam = params.get("next");
+      const target = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/admin";
+      window.location.replace(target);
+      return;
     } catch {
       setError("Gagal terhubung ke server.");
     } finally {

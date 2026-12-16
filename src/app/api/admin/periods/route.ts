@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { periodLabel } from "@/lib/period";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
       }
       return created;
     });
+    clearQueueMemo();
     return NextResponse.json({ id: period.id });
   } catch (e: unknown) {
     if ((e as { code?: string })?.code === "P2002") {
@@ -75,6 +77,7 @@ export async function PATCH(req: NextRequest) {
   if (body.active === false) {
     const r = await prisma.period.updateMany({ where: { id }, data: { active: false } });
     if (r.count === 0) return NextResponse.json({ error: "Periode tidak ditemukan" }, { status: 404 });
+    clearQueueMemo();
     return NextResponse.json({ ok: true });
   }
   const exists = await prisma.period.findUnique({ where: { id }, select: { id: true } });
@@ -83,5 +86,6 @@ export async function PATCH(req: NextRequest) {
     prisma.period.updateMany({ where: { active: true }, data: { active: false } }),
     prisma.period.update({ where: { id }, data: { active: true } }),
   ]);
+  clearQueueMemo();
   return NextResponse.json({ ok: true });
 }

@@ -3,29 +3,52 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+type Row = {
+  id: string;
+  queueNumber: number;
+  status: "WAITING" | "CALLED" | "DONE" | "SKIPPED";
+  registeredAt: Date;
+  studentName: string;
+  className: string;
+  ahead: number;
+};
+
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    const reg = await prisma.registration.findUnique({
-      where: { id },
-      include: { student: { select: { name: true } }, class: { select: { name: true } } },
-    });
+    // Satu query dengan subquery menghitung sisa antrean, menggantikan findUnique + count
+    // yang sebelumnya butuh dua round-trip ke Neon (latensi polling jadi separuh).
+    const rows = await prisma.$queryRaw<Row[]>`
+      SELECT
+        r."id",
+        r."queueNumber",
+        r."status",
+        r."registeredAt",
+        s."name" AS "studentName",
+        c."name" AS "className",
+        (
+          SELECT COUNT(*)::int
+          FROM "Registration" r2
+          WHERE r2."classId" = r."classId"
+            AND r2."queueNumber" < r."queueNumber"
+            AND r2."status" IN ('WAITING', 'CALLED')
+        ) AS "ahead"
+      FROM "Registration" r
+      JOIN "Student" s ON s."id" = r."studentId"
+      JOIN "Class" c ON c."id" = r."classId"
+      WHERE r."id" = ${id}
+      LIMIT 1
+    `;
+    const reg = rows[0];
     if (!reg) return NextResponse.json({ error: "Registrasi tidak ditemukan" }, { status: 404 });
-    const ahead = await prisma.registration.count({
-      where: {
-        classId: reg.classId,
-        queueNumber: { lt: reg.queueNumber },
-        status: { in: ["WAITING", "CALLED"] },
-      },
-    });
     return NextResponse.json({
       id: reg.id,
       queueNumber: reg.queueNumber,
-      studentName: reg.student.name,
-      className: reg.class.name,
+      studentName: reg.studentName,
+      className: reg.className,
       status: reg.status,
-      ahead,
-      registeredAt: reg.registeredAt.toISOString(),
+      ahead: reg.ahead,
+      registeredAt: new Date(reg.registeredAt).toISOString(),
     });
   } catch {
     return NextResponse.json({ error: "Database belum terhubung" }, { status: 503 });

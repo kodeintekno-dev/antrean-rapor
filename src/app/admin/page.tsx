@@ -95,7 +95,8 @@ export default function AdminPage() {
           <button
             onClick={async () => {
               await fetch("/api/admin/logout", { method: "POST" });
-              router.push("/admin/login");
+              // Hard navigation agar cache router (data admin) dibuang.
+              window.location.replace("/admin/login");
             }}
             className="rounded-xl bg-white px-4 py-2.5 font-semibold shadow"
           >

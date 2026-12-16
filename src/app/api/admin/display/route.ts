@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseYoutube } from "@/lib/youtube";
 import { normalizeTickerStyle } from "@/lib/ticker";
+import { clearQueueMemo } from "@/lib/queue-memo";
 
 export const dynamic = "force-dynamic";
 
@@ -60,5 +61,6 @@ export async function PUT(req: NextRequest) {
       ],
     }),
   ]);
+  clearQueueMemo();
   return NextResponse.json({ ok: true });
 }
