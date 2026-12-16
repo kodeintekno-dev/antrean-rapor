@@ -52,8 +52,19 @@ Realtime memakai polling 2–3 detik, aman untuk serverless Vercel.
 6. **Cegah cold start (opsional, penting saat hari-H)**: database Neon free auto-suspend
    setelah 5 menit idle, dan request pertama sesudahnya butuh ~1–1,5 detik untuk membangunkan
    compute. Daftarkan pinger gratis (UptimeRobot / cron-job.org) ke
-   `https://<domain-anda>/api/public/ping` setiap 3–4 menit selama hari acara.
+   `https://<domain-anda>/api/public/ping` setiap 3–4 menit **hanya selama hari acara**.
    Vercel Cron di Hobby hanya boleh sekali sehari, jadi pakai layanan luar.
+
+   > **Peringatan kuota Neon free.** Free plan hanya memberi **100 CU-hours/bulan** dan
+   > compute minimum 0.25 CU, jadi compute bisa menyala maksimal **400 jam/bulan**
+   > (≈13 jam/hari). Pinger 24/7 memaksa compute menyala 720 jam → **180 CU-hours**,
+   > hampir 2× kuota. Bila kuota habis, compute di-suspend **permanen sampai periode
+   > tagihan berikutnya**: database tidak bangun walau ada koneksi masuk, dan aplikasi
+   > error sampai bulan depan (data tidak hilang). Jadi jangan biarkan pinger menyala
+   > terus — cukup aktifkan beberapa jam di hari acara lalu matikan.
+   >
+   > Sebenarnya pinger sering tidak perlu: halaman `/antrean` sudah polling tiap 5 detik,
+   > jadi membuka layar antrean 10 menit sebelum acara sudah cukup memanaskan compute.
 7. Buka URL Vercel-nya, login di `/admin`, buat kelas dan isi siswa. Bagikan link utama
    (`/`) ke wali siswa dan tampilkan `/antrean` di layar ruang tunggu.
 
