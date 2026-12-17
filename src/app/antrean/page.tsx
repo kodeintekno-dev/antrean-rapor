@@ -326,42 +326,42 @@ export default function AntreanPage() {
             </div>
           </section>
 
-          <div className="flex min-h-0 flex-col gap-[1.5cqw]">
+          <div className="flex min-h-0 flex-col gap-[1cqw]">
             {/* Panggilan */}
             <section className="shrink-0 overflow-hidden rounded-xl bg-amber-400 shadow-lg">
-              <div className="px-[1.5cqw] py-[0.8cqw] text-[1.5cqw] font-extrabold">Panggilan Sekarang</div>
-              <div className="bg-[#0b2a4a] px-[1.5cqw] py-[1.5cqw] text-center text-white">
+              <div className="px-[1.5cqw] py-[0.5cqw] text-[1.2cqw] font-extrabold">Panggilan Sekarang</div>
+              <div className="bg-[#0b2a4a] px-[1.5cqw] py-[0.8cqw] text-center text-white">
                 {!cls ? (
-                  <p className="text-[1.6cqw] font-semibold">Pilih kelas</p>
+                  <p className="text-[1.4cqw] font-semibold">Pilih kelas</p>
                 ) : called ? (
                   <>
-                    <p className="text-[1.5cqw] font-bold">NOMOR ANTREAN</p>
-                    <p className="text-[4.8cqw] font-extrabold leading-none text-amber-400">{num(cls.name, called.queueNumber)}</p>
-                    <p className="mt-[0.5cqw] truncate text-[1.6cqw] font-bold">{called.studentName}</p>
-                    <p className="text-[1.1cqw] text-sky-100">Wali Kelas {cls.name}</p>
+                    <p className="text-[1.1cqw] font-bold">NOMOR ANTREAN</p>
+                    <p className="text-[3.2cqw] font-extrabold leading-none text-amber-400">{num(cls.name, called.queueNumber)}</p>
+                    <p className="mt-[0.4cqw] truncate text-[1.3cqw] font-bold">{called.studentName}</p>
+                    <p className="text-[1cqw] text-sky-100">Wali Kelas {cls.name}</p>
                   </>
                 ) : (
-                  <p className="py-[1.5cqw] text-[1.6cqw] font-semibold text-sky-100">Belum ada panggilan</p>
+                  <p className="py-[1cqw] text-[1.4cqw] font-semibold text-sky-100">Belum ada panggilan</p>
                 )}
               </div>
-              <div className="px-[1.5cqw] py-[0.7cqw] text-center text-[1.2cqw] font-extrabold">
+              <div className="px-[1.5cqw] py-[0.4cqw] text-center text-[1cqw] font-extrabold">
                 {called ? "SEDANG DIPANGGIL • SILAKAN MASUK" : "MENUNGGU PANGGILAN"}
               </div>
             </section>
 
             {/* Daftar */}
             <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-lg">
-              <div className="shrink-0 bg-[#0b2a4a] px-[1.5cqw] py-[0.8cqw] text-[1.2cqw] font-bold text-white">
+              <div className="shrink-0 bg-[#0b2a4a] px-[1.5cqw] py-[0.5cqw] text-[1cqw] font-bold text-white">
                 DAFTAR ANTREAN BERIKUTNYA
               </div>
-              <ul className="min-h-0 flex-1 space-y-[0.6cqw] overflow-hidden p-[1cqw]">
+              <ul className="min-h-0 flex-1 space-y-[0.3cqw] overflow-hidden p-[0.6cqw]">
                 {cls &&
                   waiting.slice(0, 4).map((q, i) => (
-                    <li key={q.id} className="flex items-center gap-[1cqw] rounded-lg border border-slate-200 px-[1cqw] py-[0.7cqw]">
-                      <span className="text-[1.3cqw] font-extrabold">NO. {num(cls.name, q.queueNumber)}</span>
-                      <span className="min-w-0 flex-1 truncate text-[1.3cqw] font-semibold">{q.studentName}</span>
+                    <li key={q.id} className="flex items-center gap-[1cqw] rounded-lg border border-slate-200 px-[1cqw] py-[0.4cqw]">
+                      <span className="text-[1cqw] font-extrabold">NO. {num(cls.name, q.queueNumber)}</span>
+                      <span className="min-w-0 flex-1 truncate text-[1cqw] font-semibold">{q.studentName}</span>
                       <span
-                        className={`shrink-0 rounded-md px-[0.8cqw] py-[0.3cqw] text-[0.9cqw] font-bold ${
+                        className={`shrink-0 rounded-md px-[0.8cqw] py-[0.2cqw] text-[0.8cqw] font-bold ${
                           i === 0 ? "bg-[#0e5aa7] text-white" : "bg-amber-400 text-slate-900"
                         }`}
                       >
@@ -370,15 +370,15 @@ export default function AntreanPage() {
                     </li>
                   ))}
                 {cls && waiting.length === 0 && (
-                  <li className="py-[1cqw] text-center text-[1.2cqw] text-slate-500">Tidak ada yang menunggu</li>
+                  <li className="py-[1cqw] text-center text-[1.1cqw] text-slate-500">Tidak ada yang menunggu</li>
                 )}
                 {skipped.length > 0 && cls && (
-                  <li className="truncate text-[0.95cqw] text-rose-700">
+                  <li className="truncate text-[0.9cqw] text-rose-700">
                     Dilewati: {skipped.map((q) => `${num(cls.name, q.queueNumber)} ${q.studentName}`).join(", ")}
                   </li>
                 )}
               </ul>
-              <div className="shrink-0 border-t border-slate-200 bg-slate-50 py-[0.6cqw] text-center text-[1.1cqw]">
+              <div className="shrink-0 border-t border-slate-200 bg-slate-50 py-[0.4cqw] text-center text-[0.9cqw]">
                 Sisa Antrean: <b>{waiting.length} Orang</b>
               </div>
             </section>
