@@ -356,7 +356,7 @@ export default function AntreanPage() {
               </div>
               <ul className="min-h-0 flex-1 space-y-[0.3cqw] overflow-hidden p-[0.6cqw]">
                 {cls &&
-                  waiting.slice(0, 4).map((q, i) => (
+                  waiting.slice(0, 5).map((q, i) => (
                     <li key={q.id} className="flex items-center gap-[1cqw] rounded-lg border border-slate-200 px-[1cqw] py-[0.4cqw]">
                       <span className="text-[1cqw] font-extrabold">NO. {num(cls.name, q.queueNumber)}</span>
                       <span className="min-w-0 flex-1 truncate text-[1cqw] font-semibold">{q.studentName}</span>
@@ -369,6 +369,11 @@ export default function AntreanPage() {
                       </span>
                     </li>
                   ))}
+                {cls && waiting.length > 5 && (
+                  <li className="text-center text-[0.9cqw] font-semibold text-slate-500">
+                    ... dan {waiting.length - 5} antrean lainnya
+                  </li>
+                )}
                 {cls && waiting.length === 0 && (
                   <li className="py-[1cqw] text-center text-[1.1cqw] text-slate-500">Tidak ada yang menunggu</li>
                 )}
