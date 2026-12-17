@@ -2,7 +2,7 @@ export type TickerStyle = { fontSize: number; speed: number };
 
 export const DEFAULT_TICKER_STYLE: TickerStyle = { fontSize: 1.2, speed: 6 };
 export const TICKER_LIMITS = {
-  fontSize: { min: 0.8, max: 3, step: 0.1 },
+  fontSize: { min: 0.8, max: 5, step: 0.1 },
   speed: { min: 1, max: 20, step: 0.5 },
 };
 
