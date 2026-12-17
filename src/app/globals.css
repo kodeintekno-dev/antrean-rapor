@@ -11,9 +11,6 @@ body {
   to { transform: translateX(-50%); }
 }
 .ticker-track { animation: ticker 40s linear infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track { animation-duration: 120s !important; }
-}
 
 @media print {
   .no-print { display: none !important; }
