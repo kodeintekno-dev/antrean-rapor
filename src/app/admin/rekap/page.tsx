@@ -129,17 +129,17 @@ function Rekap() {
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link href="/admin" className="text-sm font-semibold text-[#0b2a4a] underline">← Admin</Link>
-          <h1 className="text-2xl font-bold">Rekap Kehadiran Wali Siswa</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Rekap Kehadiran Wali Siswa</h1>
           <p className="text-sm text-slate-600">{totalHadir} dari {totalSiswa} siswa walinya hadir/registrasi</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>*]:text-sm sm:[&>*]:text-base">
           <select
             value={periodId}
             onChange={(e) => {
               setPeriodId(e.target.value);
               setClassId("");
             }}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2.5"
+            className="col-span-2 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 sm:col-span-1"
           >
             {periods.map((p) => (
               <option key={p.id} value={p.id}>{p.label}{p.active ? " (aktif)" : ""}</option>
@@ -148,7 +148,7 @@ function Rekap() {
           <select
             value={classId}
             onChange={(e) => setClassId(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2.5"
+            className="col-span-2 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 sm:col-span-1"
           >
             <option value="">Semua kelas</option>
             {allClasses.map((c) => (
@@ -178,7 +178,7 @@ function Rekap() {
         </div>
       </div>
 
-      <div className="print-area mt-5 rounded-2xl bg-white p-5 shadow">
+      <div className="print-area mt-5 rounded-2xl bg-white p-3 shadow sm:p-5">
         <h2 className="hidden text-xl font-bold print:block">Rekap Pengambilan Rapor {periodName}</h2>
         {loading && <p className="text-slate-500">Memuat…</p>}
         {!loading && report.length === 0 && <p className="text-slate-500">Belum ada data.</p>}

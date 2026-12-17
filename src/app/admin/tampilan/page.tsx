@@ -68,7 +68,7 @@ export default function TampilanPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Admin — Tampilan Antrean</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Admin — Tampilan Antrean</h1>
           <p className="text-sm text-slate-600">
             Jika sebuah kelas punya item sendiri, item &quot;Semua kelas&quot; tidak dipakai untuk kelas itu.
           </p>
@@ -76,7 +76,7 @@ export default function TampilanPage() {
         <Link href="/admin" className="rounded-xl bg-slate-200 px-4 py-2.5 font-semibold">Kembali</Link>
       </div>
 
-      <select value={scope} onChange={(e) => setScope(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5">
+      <select value={scope} onChange={(e) => setScope(e.target.value)} className="w-full rounded-xl sm:w-auto border border-slate-300 bg-white px-3 py-2.5">
         <option value="">Semua kelas</option>
         {classes.map((c) => (
           <option key={c.id} value={c.id}>Kelas {c.name}</option>

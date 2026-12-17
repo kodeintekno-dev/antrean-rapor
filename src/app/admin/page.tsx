@@ -79,10 +79,10 @@ export default function AdminPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Admin — Kelas &amp; Siswa</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Admin — Kelas &amp; Siswa</h1>
           <p className="text-sm text-slate-600">Buat kelas, isi siswa (bisa bulk 1 nama per baris), pantau registrasi.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto [&>*]:text-center [&>*]:text-sm sm:[&>*]:text-base">
           <Link href="/admin/periode" className="rounded-xl bg-amber-400 px-4 py-2.5 font-semibold text-slate-900">
             Periode
           </Link>
@@ -114,12 +114,12 @@ export default function AdminPage() {
       {msg && <p className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-800">{msg}</p>}
       {error && <p className="mt-4 rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-700">{error}</p>}
 
-      <form onSubmit={addClass} className="mt-5 flex gap-2 rounded-2xl bg-white p-4 shadow">
+      <form onSubmit={addClass} className="mt-5 flex flex-col gap-2 rounded-2xl bg-white p-3 shadow sm:flex-row sm:p-4">
         <input
           value={newClass}
           onChange={(e) => setNewClass(e.target.value)}
           placeholder="Nama kelas baru, contoh: 7A / X RPL 1 / Paket C 12"
-          className="flex-1 rounded-xl border border-slate-300 px-3 py-3"
+          className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-3 text-base"
         />
         <button className="rounded-xl bg-[#0b2a4a] px-4 py-3 font-bold text-white">+ Buat Kelas</button>
       </form>
@@ -134,8 +134,8 @@ export default function AdminPage() {
           const open = openClass === c.id;
           return (
             <section key={c.id} className="rounded-2xl bg-white shadow">
-              <div className="flex flex-wrap items-center gap-2 p-4">
-                <button onClick={() => setOpenClass(open ? null : c.id)} className="flex-1 text-left">
+              <div className="grid grid-cols-2 items-center gap-2 p-3 sm:flex sm:flex-wrap sm:p-4 [&>a]:text-center [&>button:not(:first-child)]:text-center">
+                <button onClick={() => setOpenClass(open ? null : c.id)} className="col-span-2 min-w-0 py-1 text-left sm:flex-1">
                   <span className="text-lg font-bold">Kelas {c.name}</span>
                   <span className="block text-sm text-slate-500">
                     {c.students.length} siswa • {c.registered} sudah registrasi
@@ -183,7 +183,7 @@ export default function AdminPage() {
               </div>
 
               {open && (
-                <div className="border-t border-slate-100 p-4">
+                <div className="border-t border-slate-100 p-3 sm:p-4">
                   <label className="block text-sm font-semibold">
                     Tambah siswa — ketik / tempel daftar, 1 siswa per baris
                   </label>
@@ -192,21 +192,21 @@ export default function AdminPage() {
                     onChange={(e) => setBulk((b) => ({ ...b, [c.id]: e.target.value }))}
                     rows={6}
                     placeholder={"Ahmad Fauzi\nSiti Nurhaliza\nBudi Santoso"}
-                    className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-mono text-sm"
+                    className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 font-mono text-base sm:text-sm"
                   />
                   <button
                     onClick={() => addStudents(c.id)}
-                    className="mt-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-bold text-white"
+                    className="mt-2 w-full rounded-xl bg-emerald-600 px-4 py-2.5 font-bold text-white sm:w-auto"
                   >
                     Tambahkan Siswa
                   </button>
-                  <span className="ml-2 text-xs text-slate-500">Baris kosong &amp; nama duplikat otomatis dilewati.</span>
+                  <span className="mt-1 block text-xs text-slate-500 sm:ml-2 sm:inline">Baris kosong &amp; nama duplikat otomatis dilewati.</span>
 
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead>
                         <tr className="border-b text-slate-500">
-                          <th className="py-2 pr-2">No. Antrean</th>
+                          <th className="py-2 pr-2">No.</th>
                           <th className="py-2 pr-2">Nama Siswa</th>
                           <th className="py-2 pr-2">Status</th>
                           <th className="py-2" />
@@ -216,7 +216,7 @@ export default function AdminPage() {
                         {c.students.map((s) => (
                           <tr key={s.id} className="border-b border-slate-50">
                             <td className="py-2 pr-2 font-bold">{s.queueNumber ?? "-"}</td>
-                            <td className="py-2 pr-2">{s.name}</td>
+                            <td className="min-w-[8rem] py-2 pr-2">{s.name}</td>
                             <td className="py-2 pr-2">
                               {s.status ? (
                                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass[s.status]}`}>
@@ -233,7 +233,7 @@ export default function AdminPage() {
                                     await call("/api/admin/students", "DELETE", { studentId: s.id });
                                   }
                                 }}
-                                className="text-sm font-semibold text-rose-600"
+                                className="px-2 py-2 text-sm font-semibold text-rose-600"
                               >
                                 Hapus
                               </button>
