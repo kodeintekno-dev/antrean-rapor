@@ -37,18 +37,40 @@ async function toDataUrl(url: string): Promise<string | null> {
   }
 }
 
+// Muat gambar, kecilkan ke lebar maksimum, lalu encode ulang sebagai JPEG berkualitas rendah-sedang.
+async function compressImage(url: string, maxW: number, quality: number): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const bmp = await createImageBitmap(await res.blob());
+    const scale = Math.min(1, maxW / bmp.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    canvas.height = Math.max(1, Math.round(bmp.height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    return canvas.toDataURL("image/jpeg", quality);
+  } catch {
+    return null;
+  }
+}
+
 export async function buildRekapPdf(report: PdfClass[], periodName = ""): Promise<Blob> {
-  const kop = await toDataUrl("/kop-surat.jpg");
+  const kop = (await compressImage("/kop-surat.jpg", 1240, 0.6)) ?? (await toDataUrl("/kop-surat.jpg"));
   const sigs = new Map<string, string>();
   const ids = report.flatMap((c) => c.rows.map((r) => r.registrationId).filter((v): v is string => !!v));
   await Promise.all(
     ids.map(async (id) => {
-      const d = await toDataUrl(`/api/admin/signature/${id}`);
+      const d = await compressImage(`/api/admin/signature/${id}`, 300, 0.7);
       if (d) sigs.set(id, d);
     }),
   );
 
-  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
   const drawn = new Set<number>();
@@ -56,7 +78,7 @@ export async function buildRekapPdf(report: PdfClass[], periodName = ""): Promis
     const n = doc.getCurrentPageInfo().pageNumber;
     if (drawn.has(n)) return;
     drawn.add(n);
-    if (kop) doc.addImage(kop, "JPEG", 0, 0, pageW, pageH);
+    if (kop) doc.addImage(kop, "JPEG", 0, 0, pageW, pageH, "kop", "FAST");
   };
 
   drawBackground();
@@ -92,6 +114,7 @@ export async function buildRekapPdf(report: PdfClass[], periodName = ""): Promis
         { content: "", sigId: r.registrationId } as unknown as string,
       ]),
       theme: "grid",
+      rowPageBreak: "avoid",
       styles: { fontSize: 8.5, valign: "middle", cellPadding: 1.5, minCellHeight: SIG_H + 2 },
       headStyles: { fillColor: [11, 42, 74], textColor: 255, minCellHeight: 8 },
       columnStyles: {
@@ -109,7 +132,7 @@ export async function buildRekapPdf(report: PdfClass[], periodName = ""): Promis
         const id = raw && typeof raw === "object" ? raw.sigId : null;
         const img = id ? sigs.get(id) : null;
         if (img) {
-          doc.addImage(img, "PNG", data.cell.x + 2, data.cell.y + 1, SIG_W, SIG_H);
+          doc.addImage(img, "JPEG", data.cell.x + 2, data.cell.y + 1, SIG_W, SIG_H, `sig-${id}`, "FAST");
         } else {
           doc.text("-", data.cell.x + data.cell.width / 2, data.cell.y + data.cell.height / 2, {
             align: "center",

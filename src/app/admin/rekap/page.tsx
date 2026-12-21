@@ -78,13 +78,22 @@ function Rekap() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `rekap-rapor-${fileTag}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${baseName}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
   const [busy, setBusy] = useState(false);
-  const fileTag = periodName.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  // "Semester Ganjil TA 2026/2027" -> "semester-ganjil_2026_2027"
+  const [namePart, yearPart = ""] = periodName.toLowerCase().split(/\s+ta\s+/);
+  const fileTag =
+    [
+      namePart.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+      yearPart.replace(/[^0-9]+/g, "_").replace(/^_+|_+$/g, ""),
+    ]
+      .filter(Boolean)
+      .join("_") || "rekap";
+  const baseName = `rekap-rapor-${fileTag}`;
 
   async function downloadPdf() {
     setBusy(true);
@@ -93,7 +102,7 @@ function Rekap() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `rekap-rapor-${fileTag}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      a.download = `${baseName}.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     } finally {
