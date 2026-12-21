@@ -27,6 +27,7 @@ export async function GET(req: NextRequest) {
               queueNumber: true,
               status: true,
               registeredAt: true,
+              calledAt: true,
               completedAt: true,
             },
           },
@@ -49,6 +50,7 @@ export async function GET(req: NextRequest) {
           registrationId: s.registration?.id ?? null,
           status: s.registration?.status ?? null,
           registeredAt: s.registration?.registeredAt.toISOString() ?? null,
+          calledAt: s.registration?.calledAt?.toISOString() ?? null,
           completedAt: s.registration?.completedAt?.toISOString() ?? null,
         }))
         .sort((a, b) => (a.queueNumber ?? 9999) - (b.queueNumber ?? 9999)),

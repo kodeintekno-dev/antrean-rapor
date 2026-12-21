@@ -13,6 +13,7 @@ type Row = {
   registrationId: string | null;
   status: Status | null;
   registeredAt: string | null;
+  calledAt: string | null;
   completedAt: string | null;
 };
 type ClassReport = { id: string; name: string; rows: Row[] };
@@ -56,7 +57,7 @@ function Rekap() {
     const esc = (v: string | number | null) => `"${String(v ?? "").replaceAll('"', '""')}"`;
     const lines = [
       [esc(periodName)].join(","),
-      ["Kelas", "No Antrean", "Nama Siswa", "Jam Registrasi", "Jam Selesai", "Status"].join(","),
+      ["Kelas", "No Antrean", "Nama Siswa", "Jam Registrasi", "Jam Dipanggil", "Jam Selesai", "Status"].join(","),
     ];
     for (const c of report) {
       for (const r of c.rows) {
@@ -66,6 +67,7 @@ function Rekap() {
             esc(r.queueNumber),
             esc(r.studentName),
             esc(r.registeredAt ? formatDateTime(r.registeredAt) : ""),
+            esc(r.calledAt ? formatDateTime(r.calledAt) : ""),
             esc(r.completedAt ? formatDateTime(r.completedAt) : ""),
             esc(r.status ? statusLabel[r.status] : "Belum Hadir"),
           ].join(","),
@@ -197,6 +199,7 @@ function Rekap() {
                     <th className="py-2 pr-2">No.</th>
                     <th className="py-2 pr-2">Nama Siswa</th>
                     <th className="py-2 pr-2">Jam Registrasi</th>
+                    <th className="py-2 pr-2">Jam Dipanggil</th>
                     <th className="py-2 pr-2">Jam Selesai</th>
                     <th className="py-2 pr-2">Status</th>
                     <th className="py-2">Tanda Tangan</th>
@@ -208,6 +211,7 @@ function Rekap() {
                       <td className="py-2 pr-2 font-bold">{r.queueNumber ?? "-"}</td>
                       <td className="py-2 pr-2">{r.studentName}</td>
                       <td className="py-2 pr-2">{formatTime(r.registeredAt)}</td>
+                      <td className="py-2 pr-2">{formatTime(r.calledAt)}</td>
                       <td className="py-2 pr-2">{formatTime(r.completedAt)}</td>
                       <td className="py-2 pr-2">
                         {r.status ? (

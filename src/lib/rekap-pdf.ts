@@ -9,6 +9,7 @@ export type PdfRow = {
   registrationId: string | null;
   status: Status | null;
   registeredAt: string | null;
+  calledAt: string | null;
   completedAt: string | null;
 };
 export type PdfClass = { id: string; name: string; rows: PdfRow[] };
@@ -80,11 +81,12 @@ export async function buildRekapPdf(report: PdfClass[], periodName = ""): Promis
     autoTable(doc, {
       startY: y + 3,
       margin: { top: MARGIN_TOP, bottom: MARGIN_BOTTOM, left: MARGIN_X, right: MARGIN_X },
-      head: [["No.", "Nama Siswa", "Jam Registrasi", "Jam Selesai", "Status", "Tanda Tangan"]],
+      head: [["No.", "Nama Siswa", "Jam Registrasi", "Jam Dipanggil", "Jam Selesai", "Status", "Tanda Tangan"]],
       body: c.rows.map((r) => [
         r.queueNumber ?? "-",
         r.studentName,
         formatTime(r.registeredAt),
+        formatTime(r.calledAt),
         formatTime(r.completedAt),
         r.status ? statusLabel[r.status] : "Belum Hadir",
         { content: "", sigId: r.registrationId } as unknown as string,
@@ -96,12 +98,13 @@ export async function buildRekapPdf(report: PdfClass[], periodName = ""): Promis
         0: { cellWidth: 12, halign: "center" },
         2: { cellWidth: 24 },
         3: { cellWidth: 24 },
-        4: { cellWidth: 22 },
-        5: { cellWidth: SIG_W + 4 },
+        4: { cellWidth: 24 },
+        5: { cellWidth: 22 },
+        6: { cellWidth: SIG_W + 4 },
       },
       willDrawPage: drawBackground,
       didDrawCell: (data) => {
-        if (data.section !== "body" || data.column.index !== 5) return;
+        if (data.section !== "body" || data.column.index !== 6) return;
         const raw = data.cell.raw as { sigId?: string | null } | string | undefined;
         const id = raw && typeof raw === "object" ? raw.sigId : null;
         const img = id ? sigs.get(id) : null;

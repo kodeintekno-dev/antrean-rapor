@@ -10,14 +10,24 @@ export async function GET() {
     orderBy: [{ academicYear: "desc" }, { semester: "desc" }],
     include: { _count: { select: { classes: true } } },
   });
+  // Cek tanda tangan per periode dalam satu round-trip bersamaan.
+  const sigChecks = await Promise.all(
+    periods.map((p) =>
+      prisma.registration.findFirst({
+        where: { class: { periodId: p.id }, signature: { not: "" } },
+        select: { id: true },
+      }),
+    ),
+  );
   return NextResponse.json({
-    periods: periods.map((p) => ({
+    periods: periods.map((p, i) => ({
       id: p.id,
       academicYear: p.academicYear,
       semester: p.semester,
       active: p.active,
       label: periodLabel(p),
       classCount: p._count.classes,
+      hasSignature: Boolean(sigChecks[i]),
     })),
   });
 }
@@ -86,6 +96,28 @@ export async function PATCH(req: NextRequest) {
     prisma.period.updateMany({ where: { active: true }, data: { active: false } }),
     prisma.period.update({ where: { id }, data: { active: true } }),
   ]);
+  clearQueueMemo();
+  return NextResponse.json({ ok: true });
+}
+
+// Hapus periode: hanya bila tidak aktif dan belum ada tanda tangan.
+// Kelas, siswa, & pengaturan tampilan ikut terhapus (onDelete: Cascade).
+export async function DELETE(req: NextRequest) {
+  const id = String(req.nextUrl.searchParams.get("id") ?? "");
+  if (!id) return NextResponse.json({ error: "id wajib" }, { status: 400 });
+  const period = await prisma.period.findUnique({ where: { id }, select: { id: true, active: true } });
+  if (!period) return NextResponse.json({ error: "Periode tidak ditemukan" }, { status: 404 });
+  if (period.active) {
+    return NextResponse.json({ error: "Periode aktif tidak bisa dihapus. Nonaktifkan dulu." }, { status: 403 });
+  }
+  const sig = await prisma.registration.findFirst({
+    where: { class: { periodId: id }, signature: { not: "" } },
+    select: { id: true },
+  });
+  if (sig) {
+    return NextResponse.json({ error: "Periode ini sudah ada tanda tangan, tidak bisa dihapus." }, { status: 409 });
+  }
+  await prisma.period.deleteMany({ where: { id } });
   clearQueueMemo();
   return NextResponse.json({ ok: true });
 }

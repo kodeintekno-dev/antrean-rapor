@@ -11,6 +11,7 @@ type Period = {
   active: boolean;
   label: string;
   classCount: number;
+  hasSignature: boolean;
 };
 
 export default function PeriodePage() {
@@ -82,6 +83,19 @@ export default function PeriodePage() {
     load();
   }
 
+  async function remove(p: Period) {
+    if (!confirm(`Hapus ${p.label}? Semua kelas & siswa di periode ini akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.`)) return;
+    setMsg("");
+    setError("");
+    const res = await fetch(`/api/admin/periods?id=${encodeURIComponent(p.id)}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return setError(data.error ?? "Gagal menghapus periode");
+    }
+    setMsg(`${p.label} dihapus.`);
+    load();
+  }
+
   return (
     <div>
       <Link href="/admin" className="text-sm font-semibold text-[#0b2a4a] underline">← Admin</Link>
@@ -145,6 +159,15 @@ export default function PeriodePage() {
                 <button onClick={() => activate(p)} className="rounded-xl bg-sky-700 px-3 py-2 text-sm font-semibold text-white">
                   Aktifkan
                 </button>
+                {p.hasSignature ? (
+                  <button disabled title="Ada tanda tangan" className="rounded-xl bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-400">
+                    Hapus
+                  </button>
+                ) : (
+                  <button onClick={() => remove(p)} className="rounded-xl bg-rose-100 px-3 py-2 text-sm font-semibold text-rose-700">
+                    Hapus
+                  </button>
+                )}
               </>
             )}
           </li>
